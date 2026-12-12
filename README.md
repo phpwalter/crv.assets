@@ -7,7 +7,8 @@ The full architecture is in [crv.gen/docs/ARCHITECTURE.md](https://github.com/ph
 ## Layout
 
 ```
-site/                                   logo, hero image, textures
+site/                                   logo, medallion (square logo), hero image, textures
+favicon_io/                             browser and phone icons (copied to the site root as they are)
 genre/<genre-slug>/<genre-slug>-card.png
                     <genre-slug>-banner.png   (genre page heading)
 shows/<genre-slug>/<show-slug>/<show-slug>-card.png
