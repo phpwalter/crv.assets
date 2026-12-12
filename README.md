@@ -9,8 +9,10 @@ The full architecture is in [crv.gen/docs/ARCHITECTURE.md](https://github.com/ph
 ```
 site/                                   logo, hero image, textures
 genre/<genre-slug>/<genre-slug>-card.png
+                    <genre-slug>-banner.png   (genre page heading)
 shows/<genre-slug>/<show-slug>/<show-slug>-card.png
-                              <show-slug>-hero.png   (optional)
+                              <show-slug>-card-mobile.png   (optional: wide version for narrow screens)
+                              <show-slug>-hero.png          (optional)
 people/<last-first>/                    portraits
 ```
 
@@ -28,6 +30,8 @@ people/<last-first>/                    portraits
 |------|---------------|
 | Genre card | 2000 × 500 (4:1) |
 | Show card | about 1400 × 1120 (5:4) |
+| Show card, mobile | about 2114 × 744 (2.84:1) |
+| Genre page banner | 2000 × 300 |
 
 ## Adding a show
 
