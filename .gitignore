@@ -3,3 +3,11 @@ desktop.ini
 .DS_Store
 *.tmp
 *.psd~
+
+# Portrait intake working folders (tools/portraits.py)
+people/_inbox/
+people/_review/
+people/_done/
+people/_reports/
+__pycache__/
+.pytest_cache/
