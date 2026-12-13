@@ -63,7 +63,7 @@ A report is printed and saved in `people/_reports/`. `_inbox`, `_review`, `_done
 ### Requirements
 
 - The `crv.db` migration `V0001__person_portraits.sql` applied.
-- Database login: `--dsn` (default `host=localhost port=5432 dbname=crv user=root`, password from `pgpass.conf`).
+- Database login: local `crv` as `root`/`root` by default. To use another, set `CRV_DSN` or pass `--dsn "host=... dbname=crv user=... password=..."`.
 - Changes are recorded as `--user` (default `walter`).
 
 ### Tests

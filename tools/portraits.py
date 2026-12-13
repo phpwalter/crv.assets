@@ -39,6 +39,7 @@ import argparse
 import datetime as dt
 import hashlib
 import io
+import os
 import re
 import shutil
 import sys
@@ -55,7 +56,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent          # crv.assets
 PEOPLE = REPO_ROOT / "people"
 INBOX, REVIEW, DONE, REPORTS = (PEOPLE / d for d in ("_inbox", "_review", "_done", "_reports"))
 
-DEFAULT_DSN = "host=localhost port=5432 dbname=crv user=root"   # password from pgpass.conf
+# Local development login. Set CRV_DSN (or pass --dsn) to use a different one.
+DEFAULT_DSN = os.environ.get("CRV_DSN", "host=localhost port=5432 dbname=crv user=root password=root")
 DEFAULT_USER = "walter"
 THUMB_BOX = 300               # thumbnails fit inside 300 x 300, like the existing ones
 MIN_SIDE = 150                # smaller images go to review
@@ -336,7 +338,7 @@ def begin(conn, username: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Add cast portraits from people/_inbox to crv.")
     ap.add_argument("--dry-run", action="store_true", help="show what would happen; change nothing")
-    ap.add_argument("--dsn", default=DEFAULT_DSN, help=f"database connection (default: {DEFAULT_DSN})")
+    ap.add_argument("--dsn", default=DEFAULT_DSN, help="database connection (default: local crv as root, or CRV_DSN)")
     ap.add_argument("--user", default=DEFAULT_USER, help=f"crv.app_user to record changes as (default: {DEFAULT_USER})")
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
