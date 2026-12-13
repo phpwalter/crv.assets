@@ -29,7 +29,9 @@ For each file the script:
 Anything uncertain (a close-but-not-exact name, two people with the same name,
 a name that can't be parsed, a duplicate image) goes to _review/ with a note.
 
-Tags: [primary] makes it the main portrait; [1948] or [c1948] records the year
+Tags: [replace] puts the new picture in place of the primary portrait (same
+image id; the old files move to people/_removed/<folder>/), [replace=<id>]
+does the same for one particular portrait; [primary] makes it the main portrait; [1948] or [c1948] records the year
 the photo was taken (c = circa); #312 picks a person by ID when two share a
 name; " (2)" from Windows' copy-naming is ignored.
 """
@@ -54,7 +56,7 @@ from PIL import Image, ImageOps
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parent.parent          # crv.assets
 PEOPLE = REPO_ROOT / "people"
-INBOX, REVIEW, DONE, REPORTS = (PEOPLE / d for d in ("_inbox", "_review", "_done", "_reports"))
+INBOX, REVIEW, DONE, REPORTS, REMOVED = (PEOPLE / d for d in ("_inbox", "_review", "_done", "_reports", "_removed"))
 
 # Local development login. Set CRV_DSN (or pass --dsn) to use a different one.
 DEFAULT_DSN = os.environ.get("CRV_DSN", "host=localhost port=5432 dbname=crv user=root password=root")
@@ -87,6 +89,8 @@ class ParsedName:
     year: int | None = None
     circa: bool = False
     person_id: int | None = None
+    replace: bool = False             # [replace] / [replace=<image id or its start>]
+    replace_id: str | None = None
 
     @property
     def full_name(self) -> str:
@@ -113,17 +117,22 @@ def parse_filename(filename: str) -> ParsedName:
         stem = stem[:m.start()] + " " + stem[m.end():]
     stem = re.sub(r"\(\s*\d+\s*\)", " ", stem)                  # Windows "(2)" copies
 
-    primary, year, circa = False, None, False
+    primary, year, circa, replace, replace_id = False, None, False, False, None
     for raw in tags:
         tag = raw.strip().lower()
+        rm = re.fullmatch(r"replace(?:\s*=\s*([0-9a-f-]+))?", tag)
         if tag == "primary":
             primary = True
+        elif rm:
+            replace, replace_id = True, rm.group(1)
+            if replace_id is not None and len(replace_id.replace("-", "")) < 4:
+                raise ParseError(f"[{raw}]: give at least the first 4 characters of the image id")
         elif re.fullmatch(r"c?\d{4}", tag):
             circa, year = tag.startswith("c"), int(tag.lstrip("c"))
             if not 1850 <= year <= 2100:
                 raise ParseError(f"year [{raw}] is outside 1850-2100")
         else:
-            raise ParseError(f"unknown tag [{raw}] (use [primary], [1948] or [c1948])")
+            raise ParseError(f"unknown tag [{raw}] (use [primary], [replace], [replace=<id>], [1948] or [c1948])")
 
     parts = [_tidy(p) for p in stem.split(".")]
     parts = [p for p in parts if p]
@@ -141,7 +150,8 @@ def parse_filename(filename: str) -> ParsedName:
 
     family, given, *middle = parts
     return ParsedName(family=family, given=given, middle=" ".join(middle) or None, suffix=suffix,
-                      primary=primary, year=year, circa=circa, person_id=person_id)
+                      primary=primary, year=year, circa=circa, person_id=person_id,
+                      replace=replace, replace_id=replace_id)
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +218,7 @@ def convert(png_path: Path) -> Converted:
 @dataclass
 class Outcome:
     file: str
-    status: str                 # added | new person | review | error
+    status: str                 # added | replaced | new person | review | error
     detail: str
     person: str = ""
     suggestions: list[str] = field(default_factory=list)
@@ -278,6 +288,9 @@ def process(png: Path, conn, dry: bool, seen: dict[str, str]) -> Outcome:
     new_person = False
     if matches:
         person_id, person_name, folder, matched_on = matches[0]
+    elif parsed.replace:
+        to_review(png, f"[replace]: no one named {full} to replace a portrait for", [], dry)
+        return Outcome(name, "review", f"[replace]: no person named {full}")
     else:
         near = conn.execute("select person_id, primary_name, matched_name, score from api.find_person(%s, %s::real)",
                             (full, FUZZY_MIN)).fetchall()
@@ -292,6 +305,9 @@ def process(png: Path, conn, dry: bool, seen: dict[str, str]) -> Outcome:
             person_id, person_name, folder = conn.execute(
                 "select person_id, full_name, folder_name from api.add_person(%s, %s, %s, %s, %s)",
                 (parsed.given, parsed.middle, parsed.family, parsed.suffix, f"Added from portrait {name}")).fetchone()
+
+    if parsed.replace:
+        return replace(png, parsed, conv, conn, dry, person_id, person_name, folder, matched_on)
 
     image_id = uuid.uuid4()
     file_name = f"{image_id}.webp"
@@ -325,6 +341,75 @@ def process(png: Path, conn, dry: bool, seen: dict[str, str]) -> Outcome:
     return Outcome(name, "new person" if new_person else "added",
                    f"people/{folder}/{file_name} ({conv.width}x{conv.height}, {role}; {matched_on})",
                    f"{person_name} (#{person_id})")
+
+
+def replace(png: Path, parsed: ParsedName, conv: Converted, conn, dry: bool,
+            person_id: int, person_name: str, folder: str, matched_on: str) -> Outcome:
+    """New picture on an existing image id. The old files go to _removed/<folder>/."""
+    name = png.name
+    rows = conn.execute("select image_id, file_name, thumb_file_name, is_primary, sort_order "
+                        "from api.person_portraits(%s)", (person_id,)).fetchall()
+    listing = [f"{r[0]} ({'primary' if r[3] else f'extra #{r[4]}'})" for r in rows]
+    if parsed.replace_id is None:
+        target = [r for r in rows if r[3]]
+        what = "primary portrait"
+    else:
+        want = parsed.replace_id.replace("-", "")
+        target = [r for r in rows if str(r[0]).replace("-", "").startswith(want)]
+        what = f"portrait {parsed.replace_id}"
+    if len(target) != 1:
+        why = f"{person_name} has no {what}" if not target else f"{len(target)} portraits start with {parsed.replace_id}"
+        to_review(png, f"[replace]: {why}", listing, dry)
+        return Outcome(name, "review", f"[replace]: {why}", suggestions=listing)
+    image_id, file_name, thumb_name, was_primary, order = target[0]
+
+    target_dir = PEOPLE / folder
+    old_main, old_thumb = target_dir / file_name, target_dir / thumb_name
+    if not old_main.exists():
+        why = f"the current file people/{folder}/{file_name} isn't in crv.assets yet"
+        to_review(png, f"[replace]: {why}", [], dry)
+        return Outcome(name, "review", f"[replace]: {why}")
+
+    new_name = f"{image_id}.webp"
+    role = "primary" if (was_primary or parsed.primary) else f"extra #{order}"
+    if dry:
+        return Outcome(name, "replaced",
+                       f"people/{folder}/{new_name} ({conv.width}x{conv.height}, {role}; old file to "
+                       f"_removed/{folder}/; {matched_on})", person_name)
+
+    removed_dir = REMOVED / folder
+    removed_dir.mkdir(parents=True, exist_ok=True)
+    moved: list[tuple[Path, Path]] = []
+    new_main, new_thumb = target_dir / new_name, target_dir / f"{image_id}.thumb.webp"
+    try:
+        for old in (old_main, old_thumb):
+            if old.exists():
+                dest = unique_path(removed_dir, old.name)
+                shutil.move(old, dest)
+                moved.append((old, dest))
+        new_main.write_bytes(conv.webp)
+        new_thumb.write_bytes(conv.thumb)
+        is_primary, order = conn.execute(
+            "select is_primary, sort_order from api.replace_person_portrait("
+            "%s, %s, %s, %s, %s, %s, %s, %s, %s::smallint, %s, %s)",
+            (person_id, image_id, "image/webp", conv.width, conv.height, len(conv.webp), conv.sha256,
+             parsed.primary, parsed.year, parsed.circa if parsed.year else None, f"From {name}")).fetchone()
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        new_main.unlink(missing_ok=True)
+        new_thumb.unlink(missing_ok=True)
+        for old, dest in moved:
+            shutil.move(dest, old)
+        raise
+
+    day = DONE / dt.date.today().isoformat()
+    day.mkdir(parents=True, exist_ok=True)
+    shutil.move(png, unique_path(day, name))
+    role = "primary" if is_primary else f"extra #{order}"
+    return Outcome(name, "replaced",
+                   f"people/{folder}/{new_name} ({conv.width}x{conv.height}, {role}; "
+                   f"old file in _removed/{folder}/)", f"{person_name} (#{person_id})")
 
 
 def begin(conn, username: str) -> None:
@@ -373,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     # Report
     title = f"Portrait intake {'(DRY RUN - nothing changed) ' if args.dry_run else ''}{dt.datetime.now():%Y-%m-%d %H:%M}"
     lines = [title, "=" * len(title), ""]
-    for label, keys in (("Added", ("added",)), ("New people", ("new person",)), ("Needs review", ("review",)), ("Errors", ("error",))):
+    for label, keys in (("Added", ("added",)), ("Replaced", ("replaced",)), ("New people", ("new person",)), ("Needs review", ("review",)), ("Errors", ("error",))):
         group = [o for o in outcomes if o.status in keys]
         if not group:
             continue
@@ -385,7 +470,7 @@ def main(argv: list[str] | None = None) -> int:
             lines.append(f"      {o.detail}")
             lines += [f"        - {s}" for s in o.suggestions]
         lines.append("")
-    counts = {s: sum(o.status == s for o in outcomes) for s in ("added", "new person", "review", "error")}
+    counts = {s: sum(o.status == s for o in outcomes) for s in ("added", "replaced", "new person", "review", "error")}
     lines.append("Totals: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     report = "\n".join(lines)
     print(report)
@@ -393,7 +478,7 @@ def main(argv: list[str] | None = None) -> int:
         out = REPORTS / f"portraits-{dt.datetime.now():%Y%m%d-%H%M%S}.txt"
         out.write_text(report + "\n", encoding="utf-8")
         print(f"\nReport saved: {out}")
-        if counts["added"] or counts["new person"]:
+        if counts["added"] or counts["replaced"] or counts["new person"]:
             print("Next: commit the new files in crv.assets, then rebuild the site (crv.gen).")
     return 1 if counts["error"] else 0
 

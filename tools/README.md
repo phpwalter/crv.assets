@@ -40,6 +40,8 @@ Tags (optional, in any order):
 | Tag | Effect |
 |---|---|
 | `[primary]` | Make this the person's main portrait (the old one becomes an extra) |
+| `[replace]` | Replace the person's primary portrait (see below) |
+| `[replace=e91baf18]` | Replace that portrait: its image id, or the first 4+ characters of it |
 | `[1948]` / `[c1948]` | Year the photo was taken (`c` = circa) |
 | `#312` | This person ID, when two people share a name |
 | ` (2)` | Ignored (Windows adds it to copies) |
@@ -58,11 +60,20 @@ Tags (optional, in any order):
 6. Saved as `people/<folder_name>/<image_id>.webp` and `<image_id>.thumb.webp`, then recorded with `api.add_person_portrait` (public domain; first portrait or `[primary]` becomes primary; the person's page is queued for rebuilding).
 7. The original PNG is moved, untouched, to `people/_done/<date>/`.
 
+### Replacing a portrait
+
+`Gregg.Virginia [replace].png` swaps the picture in place:
+
+- The new image **keeps the old image's id**, so its file is still `people/<folder>/<image_id>.webp` and every link to it stays valid. Primary status and order don't change (add `[primary]` to make a replaced extra the main one).
+- The old files (image and thumbnail) move to `people/_removed/<folder>/<image_id>.webp`. If that name is already taken by an earlier replacement, ` (2)` is added.
+- The database record is updated (`api.replace_person_portrait`). The old size and checksum are noted in the image's notes. A year tag replaces the year; without one the old year is kept.
+- Goes to review instead when the person has no primary portrait, the id matches none or several of their portraits, the person isn't found, or the current file isn't in `crv.assets` yet.
+
 A report is printed and saved in `people/_reports/`. `_inbox`, `_review`, `_done` and `_reports` are not committed.
 
 ### Requirements
 
-- The `crv.db` migration `V0001__person_portraits.sql` applied.
+- The `crv.db` migrations `V0001__person_portraits.sql` and `V0002__replace_person_portrait.sql` applied.
 - Database login: local `crv` as `root`/`root` by default. To use another, set `CRV_DSN` or pass `--dsn "host=... dbname=crv user=... password=..."`.
 - Changes are recorded as `--user` (default `walter`).
 
