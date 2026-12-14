@@ -42,12 +42,24 @@ def test_tags():
     assert (p.year, p.circa, p.primary) == (1941, False, False)
 
 
+def test_replace_tags():
+    p = parse_filename("Gregg.Virginia [replace].png")
+    assert (p.replace, p.replace_id, p.primary) == (True, None, False)
+    p = parse_filename("Gregg.Virginia [replace=E91BAF18] [primary].png")
+    assert (p.replace, p.replace_id, p.primary) == (True, "e91baf18", True)
+    p = parse_filename("Gregg.Virginia [Replace = e91baf18-5787].png")
+    assert p.replace_id == "e91baf18-5787"
+    assert parse_filename("Gregg.Virginia.png").replace is False
+
+
 @pytest.mark.parametrize("filename", [
     "Welles.png",                     # only one part
     "Welles.Orson [best].png",        # unknown tag
     "Welles.Orson [1700].png",        # year out of range
     "Welles.Orson2.png",              # digits in a name
     "Offerman.George.Esq.png",        # not on the suffix list
+    "Welles.Orson [replace=ab].png",  # image id too short
+    "Welles.Orson [replace=xyz9].png",  # not an image id
 ])
 def test_rejects(filename):
     with pytest.raises(ParseError):
@@ -107,3 +119,130 @@ def test_rejects_small_and_16bit_and_non_png(tmp_path):
     Image.new("RGB", (300, 300)).save(jpg, "JPEG")
     with pytest.raises(ImageError):
         convert(jpg)
+
+
+# --- replacing a portrait (files only; the database is faked) -----------------
+OLD_ID = "e91baf18-5787-4dba-ae46-e7231cf6939c"
+EXTRA_ID = "11111111-1111-4111-8111-111111111111"
+
+
+class FakeConn:
+    def __init__(self, portraits, fail=False):
+        self.portraits, self.fail, self.calls, self.committed = portraits, fail, [], False
+
+    def execute(self, sql, params=()):
+        self.calls.append(sql)
+        rows = []
+        if "find_image_by_checksum" in sql:
+            rows = []
+        elif "match_person" in sql:
+            rows = [(225, "Virginia Gregg", "gregg-virginia", "primary name")]
+        elif "person_portraits" in sql:
+            rows = self.portraits
+        elif "replace_person_portrait" in sql:
+            if self.fail:
+                raise RuntimeError("database said no")
+            img = [r for r in self.portraits if str(r[0]) == str(params[1])][0]
+            rows = [(img[3] or params[7], 1 if (img[3] or params[7]) else img[4])]
+        return type("R", (), {"fetchone": lambda _s: rows[0] if rows else None, "fetchall": lambda _s: rows})()
+
+    def commit(self):
+        self.committed = True
+
+    def rollback(self):
+        pass
+
+
+@pytest.fixture
+def people(tmp_path, monkeypatch):
+    import portraits as pt
+    root = tmp_path / "people"
+    for n in ("PEOPLE", "INBOX", "REVIEW", "DONE", "REPORTS", "REMOVED"):
+        sub = {"PEOPLE": "", "INBOX": "_inbox", "REVIEW": "_review", "DONE": "_done",
+               "REPORTS": "_reports", "REMOVED": "_removed"}[n]
+        monkeypatch.setattr(pt, n, root / sub if sub else root)
+    (root / "_inbox").mkdir(parents=True)
+    folder = root / "gregg-virginia"
+    folder.mkdir()
+    for i in (OLD_ID, EXTRA_ID):
+        (folder / f"{i}.webp").write_bytes(b"old " + i.encode())
+        (folder / f"{i}.thumb.webp").write_bytes(b"old thumb " + i.encode())
+    return root
+
+
+PORTRAITS = [(OLD_ID, f"{OLD_ID}.webp", f"{OLD_ID}.thumb.webp", True, 1),
+             (EXTRA_ID, f"{EXTRA_ID}.webp", f"{EXTRA_ID}.thumb.webp", False, 2)]
+
+
+def _inbox_png(people, name):
+    img = Image.new("RGB", (200, 240), (10, 20, 30))
+    path = people / "_inbox" / name
+    img.save(path)
+    return path
+
+
+def test_replace_primary(people):
+    import portraits as pt
+    png = _inbox_png(people, "Gregg.Virginia [replace].png")
+    out = pt.process(png, FakeConn(PORTRAITS), dry=False, seen={})
+    assert out.status == "replaced", out.detail
+    folder = people / "gregg-virginia"
+    assert (people / "_removed" / "gregg-virginia" / f"{OLD_ID}.webp").read_bytes().startswith(b"old ")
+    assert (people / "_removed" / "gregg-virginia" / f"{OLD_ID}.thumb.webp").exists()
+    with Image.open(folder / f"{OLD_ID}.webp") as im:          # same id, new picture
+        assert im.size == (200, 240)
+    assert (folder / f"{EXTRA_ID}.webp").read_bytes().startswith(b"old ")   # extra untouched
+    assert not png.exists() and list((people / "_done").rglob("*.png"))
+
+
+def test_replace_by_id_prefix_and_second_time(people):
+    import portraits as pt
+    (people / "_removed" / "gregg-virginia").mkdir(parents=True)
+    (people / "_removed" / "gregg-virginia" / f"{EXTRA_ID}.webp").write_bytes(b"earlier")
+    png = _inbox_png(people, "Gregg.Virginia [replace=1111].png")
+    out = pt.process(png, FakeConn(PORTRAITS), dry=False, seen={})
+    assert out.status == "replaced", out.detail
+    removed = people / "_removed" / "gregg-virginia"
+    assert (removed / f"{EXTRA_ID}.webp").read_bytes() == b"earlier"
+    assert (removed / f"{EXTRA_ID} (2).webp").read_bytes().startswith(b"old ")
+    assert (people / "gregg-virginia" / f"{OLD_ID}.webp").read_bytes().startswith(b"old ")
+
+
+@pytest.mark.parametrize("name, portraits, reason", [
+    ("Gregg.Virginia [replace=9999].png", PORTRAITS, "no portrait"),
+    ("Gregg.Virginia [replace].png", [PORTRAITS[1]], "no primary"),
+])
+def test_replace_goes_to_review(people, name, portraits, reason):
+    import portraits as pt
+    png = _inbox_png(people, name)
+    out = pt.process(png, FakeConn(portraits), dry=False, seen={})
+    assert out.status == "review"
+    assert list((people / "_review").glob("*.png"))
+    assert (people / "gregg-virginia" / f"{OLD_ID}.webp").read_bytes().startswith(b"old ")
+
+
+def test_replace_old_file_missing(people):
+    import portraits as pt
+    (people / "gregg-virginia" / f"{OLD_ID}.webp").unlink()
+    out = pt.process(_inbox_png(people, "Gregg.Virginia [replace].png"), FakeConn(PORTRAITS), dry=False, seen={})
+    assert out.status == "review" and "isn't in crv.assets" in out.detail
+
+
+def test_replace_dry_run_changes_nothing(people):
+    import portraits as pt
+    png = _inbox_png(people, "Gregg.Virginia [replace].png")
+    out = pt.process(png, FakeConn(PORTRAITS), dry=True, seen={})
+    assert out.status == "replaced" and png.exists()
+    assert not (people / "_removed").exists()
+
+
+def test_replace_database_failure_puts_files_back(people):
+    import portraits as pt
+    png = _inbox_png(people, "Gregg.Virginia [replace].png")
+    with pytest.raises(RuntimeError):
+        pt.process(png, FakeConn(PORTRAITS, fail=True), dry=False, seen={})
+    folder = people / "gregg-virginia"
+    assert (folder / f"{OLD_ID}.webp").read_bytes().startswith(b"old ")
+    assert (folder / f"{OLD_ID}.thumb.webp").read_bytes().startswith(b"old thumb")
+    assert not list((people / "_removed" / "gregg-virginia").iterdir())
+    assert png.exists()
