@@ -3,3 +3,4 @@
 .gitattributes text eol=lf
 .gitignore text eol=lf
 people/**/*.webp filter=lfs diff=lfs merge=lfs -text
+shows/**/episodes/*.webp filter=lfs diff=lfs merge=lfs -text
