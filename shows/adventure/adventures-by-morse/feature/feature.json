@@ -1,0 +1,28 @@
+{
+  "about": "Featured show page (adventure layout) for Adventures by Morse. Every picture is cut at publish time from Walter's painted mockup (mockup.png, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels.",
+  "layout": "adventure",
+  "theme": "jungle",
+  "daily": true,
+  "hero": { "file": "mockup.png", "crop": [9, 9, 1581, 643], "alt": "Adventures by Morse, 1944–1945" },
+  "featured": {
+    "label": "Featured Episode",
+    "image": { "file": "mockup.png", "crop": [28, 686, 317, 214], "alt": "" }
+  },
+  "sections": {
+    "stories": {
+      "title": "Stories",
+      "intro": "Eight serials, each a continuing adventure told over three or ten episodes. Start any of them at Part 1.",
+      "image": { "file": "mockup.png", "crop": [695, 672, 284, 226], "alt": "" }
+    },
+    "cast": {
+      "title": "Cast",
+      "intro": "The actors heard in the series, and the characters they played.",
+      "image": { "file": "mockup.png", "crop": [998, 672, 284, 226], "alt": "" }
+    },
+    "writers": {
+      "title": "Writers",
+      "intro": "Carlton E. Morse wrote every episode.",
+      "image": { "file": "mockup.png", "crop": [1300, 672, 285, 226], "alt": "" }
+    }
+  }
+}
