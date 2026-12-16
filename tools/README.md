@@ -127,3 +127,18 @@ Character portraits are filed by show, in that show's art folder:
 - Moves the original PNG, untouched, to `characters/_done/<date>/`.
 
 Needs `CRV_API_URL` and `CRV_API_KEY` (read and write scopes, tied to your user) in the environment or `tools/.env`, like `episode_images.py`. The crv.db migration `V0019__character_portraits.sql` must be applied.
+
+## show_cards.py: show card art
+
+1. Drop new art straight into the show's folder as `card.png`, `card2.png`, ... (any of
+   `.png`, `.webp`, `.jpg`): `shows/<genre>/<show>/card.png`.
+2. Preview (changes nothing): `uv run tools/show_cards.py --dry-run` (add `--show <slug>` for one show)
+3. Run: `uv run tools/show_cards.py`, or right-click `rebuild-cards.ps1` > Run with PowerShell,
+   which also commits the cards on a new branch and rebuilds the site.
+
+The shape decides the name, not the file name: wide (2:1 or wider, normally 2114x744) becomes
+`<show>-card-mobile.<ext>`, anything else (normally 1408x1117) `<show>-card.<ext>`. Files are only
+renamed, never altered. The card being replaced (any format) is removed; git keeps it. Two new
+files of one kind in a folder, or a taller-than-wide one, are left alone and reported, as is a
+`feature/feature.json` that names a replaced file. Cards edited in place under their proper name
+are listed: a rebuild picks them up.
