@@ -93,8 +93,12 @@ function Commit-Branch([string[]]$paths, [string]$branch, [string]$message) {
         } else { $gone += $p }
         if (git -C $Assets ls-files -- $p) { git -C $Assets checkout -q HEAD -- $p }
     }
-    git -C $Assets merge -q --no-edit $branch
+    # -X theirs: where both sides added or changed the same file (a card already on this branch),
+    # take the branch's copy, which is exactly what is on disk. A merge that still fails is undone,
+    # so the folder is never left half-merged.
+    git -C $Assets merge -q --no-edit -X theirs $branch
     $ok = ($LASTEXITCODE -eq 0)
+    if (-not $ok) { git -C $Assets merge --abort 2>$null }
     foreach ($p in $moved) {
         $here = Join-Path $Assets $p; $kept = Join-Path $aside $p
         if (-not $ok -or -not (Test-Path $here) -or (Get-FileHash $here).Hash -ne (Get-FileHash $kept).Hash) {
