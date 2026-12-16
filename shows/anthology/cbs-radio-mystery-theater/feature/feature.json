@@ -3,8 +3,7 @@
   "theme": "noir",
   "hero": {
     "mic": { "file": "mic.jpg", "alt": "A vintage CBS microphone: CBS Radio Network" },
-    "title": { "file": "title.png", "alt": "CBS Radio Mystery Theater presents… The fear you can hear…" },
-    "intro": "Classic suspense. Unforgettable voices. A world of mystery. Rediscover one of radio’s great storytelling traditions — crime, suspense, the supernatural, and the strange corners of the human mind."
+    "title": { "file": "title.png", "alt": "CBS Radio Mystery Theater presents… The fear you can hear…" }
   },
   "welcome": {
     "art": { "file": "welcome.png", "alt": "“Come in. Welcome…”" },
