@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["requests>=2.32"]
+# dependencies = ["requests>=2.32", "pillow>=11"]   # pillow: the shared Api helper imports it
 # ///
 """IMDb links for people, found through Wikidata and set through the crv.api server.
 
