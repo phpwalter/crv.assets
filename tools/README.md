@@ -142,3 +142,17 @@ renamed, never altered. The card being replaced (any format) is removed; git kee
 files of one kind in a folder, or a taller-than-wide one, are left alone and reported, as is a
 `feature/feature.json` that names a replaced file. Cards edited in place under their proper name
 are listed: a rebuild picks them up.
+
+## imdb_links.py: IMDb links through Wikidata
+
+1. Match (changes nothing): `uv run tools/imdb_links.py`, which writes
+   `_reports/imdb-confident-<date>.csv` and `_reports/imdb-review-<date>.csv`.
+2. Set the confident matches: `uv run tools/imdb_links.py --apply`
+3. Open the review file, put `y` in the approve column of the right candidate, then
+   `uv run tools/imdb_links.py --apply-review _reports/imdb-review-<date>.csv`
+
+A match is confident only when our birth/death years single out one candidate, or (with no
+years) when exactly one person of that name has an IMDb id and their occupation and era fit
+radio. Each match stores the IMDb id and the Wikidata id on the person (through
+`PUT /v1/people/{slug}/identifiers/{source}`); both show as links on their page. People who
+already have an IMDb id are left alone. `--person <slug>` does one person.
