@@ -36,3 +36,20 @@ def test_no_candidates_and_duplicates():
 
 def test_year_reads_dates_in_any_form():
     assert year("1916-03-12") == 1916 and year("1916-03-12T00:00:00Z") == 1916 and year(None) is None
+    assert year({"date": "1916-03-12", "precision": "day"}) == 1916
+
+
+def test_occupation_must_fit_their_radio_work():
+    writer = Candidate("Q7", "David Ellis", "nm7", 1918, 1978, ["screenwriter"], "British television writer")
+    assert classify(None, None, [writer], "David Ellis", {"actor"}).status == "review"      # our David Ellis acted
+    assert classify(None, None, [writer], "David Ellis", {"writer"}).status == "confident"
+    assert classify(None, None, [KRAMER], "Mandel Kramer", {"actor", "announcer"}).status == "confident"
+
+
+def test_another_name_goes_to_review_but_punctuation_does_not():
+    other = Candidate("Q8", "Hal Freeman", "nm8", 1935, None, ["film actor", "film director"])
+    assert classify(None, None, [other], "Gloria Grant", {"actor"}).status == "review"
+    james = Candidate("Q9", "M. R. James", "nm9", 1862, 1936, ["writer"])
+    assert classify(None, None, [james], "M R James", {"writer"}).status == "confident"
+    accent = Candidate("Q10", "Juano Hernández", "nm10", 1896, 1970, ["actor"])
+    assert classify(None, None, [accent], "Juano Hernandez", {"actor"}).status == "confident"

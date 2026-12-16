@@ -15,8 +15,10 @@ IMDb ID, by their main name and their other names, so "Don MacLaughlin" also fin
 labelled "Don McLaughlin". A match is CONFIDENT only when:
   * we have a birth or death year and exactly one candidate agrees with every year we have
     (to within a year), or
-  * we have no years, there is exactly one person of that name with an IMDb ID at all, their
-    occupation fits radio (actor, announcer, writer, singer, ...), and they were born 1860-1950.
+  * we have no years, there is exactly one person of that name with an IMDb ID at all, they are
+    listed under that very name (not only under another name), their occupation fits what the
+    person did in radio (an actor or announcer must be a performer, a writer a writer, ...), and
+    they were born 1860-1950.
 Anything else with candidates goes to the REVIEW file, one row per candidate; put y in the
 approve column of the right one and run --apply-review. No candidate: nothing is written.
 
@@ -28,6 +30,7 @@ tools/.env. Reports go to _reports/.
 from __future__ import annotations
 
 import argparse
+import unicodedata
 import csv
 import datetime as dt
 import re
@@ -47,11 +50,18 @@ WDQS = "https://query.wikidata.org/sparql"
 AGENT = "ClassicRadioVault/1.0 (crv.assets tools/imdb_links.py; matching old-time radio people to IMDb)"
 BATCH = 40
 
-# Occupations that fit someone credited on an old-time radio show.
-FITS = ("actor", "actress", "voice", "radio", "announcer", "broadcaster", "presenter", "host",
-        "comedian", "entertainer", "singer", "vocalist", "narrator", "writer", "screenwriter",
-        "playwright", "author", "novelist", "director", "producer", "composer", "musician",
-        "conductor", "bandleader", "lyricist", "performer", "vaudevillian", "impressionist")
+# Occupations that fit each kind of radio credit (crv.credit_role codes).
+PERFORMING = ("actor", "actress", "voice", "radio", "announcer", "broadcaster", "presenter", "host",
+              "comedian", "entertainer", "singer", "vocalist", "narrator", "performer", "vaudevillian",
+              "impressionist", "disc jockey", "television personality")
+WRITING = ("writer", "screenwriter", "playwright", "dramatist", "author", "novelist", "poet",
+           "journalist", "lyricist", "librettist")
+MUSIC = ("composer", "musician", "conductor", "bandleader", "lyricist", "singer", "organist", "pianist")
+MAKING = ("director", "producer", "sound", "engineer")
+KIND_OF = {"actor": PERFORMING, "announcer": PERFORMING, "narrator": PERFORMING, "host": PERFORMING,
+           "writer": WRITING, "adapter": WRITING, "author": WRITING,
+           "music": MUSIC, "director": MAKING, "producer": MAKING, "sound_effects": MAKING}
+FITS = PERFORMING + WRITING + MUSIC + MAKING
 ERA = (1860, 1950)
 
 
@@ -75,6 +85,9 @@ class Result:
 
 
 def year(value) -> int | None:
+    """1916 from "1916-03-12", "1916-03-12T00:00:00Z" or the API's {"date": ..., "precision": ...}."""
+    if isinstance(value, dict):
+        value = value.get("date")
     m = re.match(r"^\s*(-?\d{4})", str(value or ""))
     return int(m.group(1)) if m else None
 
@@ -83,13 +96,21 @@ def near(a: int | None, b: int | None) -> bool:
     return a is not None and b is not None and abs(a - b) <= 1
 
 
-def fits(c: Candidate) -> bool:
+def fits(c: Candidate, roles=()) -> bool:
+    """Does the candidate's occupation fit what the person did in radio (any radio work if unknown)?"""
     jobs = " ".join(c.occupations).lower() + " " + c.description.lower()
-    return any(k in jobs for k in FITS)
+    words = [w for r in roles for w in KIND_OF.get(r, ())] or FITS
+    return any(k in jobs for k in words)
 
 
-def classify(born: int | None, died: int | None, cands: list[Candidate]) -> Result:
-    """Decide one person's match from their years and the Wikidata candidates for their name."""
+def same_name(a: str, b: str) -> bool:
+    """Equal apart from case, accents and punctuation: "M R James" = "M. R. James"."""
+    n = lambda t: re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()).strip()
+    return n(a) == n(b)
+
+
+def classify(born: int | None, died: int | None, cands: list[Candidate], name: str | None = None, roles=()) -> Result:
+    """Decide one person's match from their years, name and radio roles, and the Wikidata candidates."""
     cands = list({c.qid: c for c in cands}.values())
     if not cands:
         return Result("none", "no one of that name with an IMDb id in Wikidata")
@@ -104,8 +125,11 @@ def classify(born: int | None, died: int | None, cands: list[Candidate]) -> Resu
     if len(cands) > 1:
         return Result("review", f"{len(cands)} people of that name have IMDb ids; no years to tell them apart", None, cands)
     c = cands[0]
-    if not fits(c):
-        return Result("review", "the only candidate's occupation does not look like radio", None, cands)
+    if name and not same_name(c.label, name):
+        return Result("review", f"found only under another name ({c.label})", None, cands)
+    if not fits(c, roles):
+        what = "/".join(sorted(roles)) or "radio"
+        return Result("review", f"the only candidate's occupation does not fit their {what} work", None, cands)
     if c.birth is None:
         return Result("review", "the only candidate has no birth date to check the era", None, cands)
     if not (ERA[0] <= c.birth <= ERA[1]):
@@ -182,9 +206,17 @@ def people(api: Api, only: str | None) -> list[dict]:
     return [p for p in everyone if not only or p["slug"] == only]
 
 
-def has_imdb(api: Api, slug: str) -> bool:
-    links = api._get(f"/people/{slug}")["data"].get("links") or []
-    return any((l.get("source") == "imdb") for l in links)
+def detail(api: Api, slug: str) -> dict:
+    return api._get(f"/people/{slug}")["data"]
+
+
+def roles_of(d: dict) -> set[str]:
+    """The kinds of radio credit a person has: {"actor", "writer", ...}."""
+    return {c.get("role_code") for c in (d.get("show_credits") or []) + (d.get("episode_credits") or []) if c.get("role_code")}
+
+
+def has_imdb(d: dict) -> bool:
+    return any(l.get("source") == "imdb" for l in (d.get("links") or []))
 
 
 # ---------------------------------------------------------------- reports
@@ -245,12 +277,15 @@ def main(argv: list[str] | None = None) -> int:
 
     stamp = f"{dt.datetime.now():%Y%m%d-%H%M}"
     confident, review, none, applied, skipped, failed = [], [], [], 0, 0, []
+    print("Checking each candidate against the person's radio work ...")
     for p in everyone:
-        res = classify(year(p.get("born")), year(p.get("died")), found.get(p["name"], []))
+        cands = found.get(p["name"], [])
+        d = detail(api, p["slug"]) if cands else {}
+        res = classify(year(p.get("born")), year(p.get("died")), cands, p["name"], roles_of(d))
         rows = rows_for(p, res)
         {"confident": confident, "review": review, "none": none}[res.status].extend(rows)
         if a.apply and res.status == "confident":
-            if has_imdb(api, p["slug"]):
+            if has_imdb(d):
                 skipped += 1
                 continue
             problems = set_ids(api, p["slug"], res.chosen, f"Wikidata match: {res.reason}")
