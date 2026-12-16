@@ -4,7 +4,6 @@
   "theme": "jungle",
   "daily": true,
   "hero": { "file": "../adventures-by-morse-card-mobile.png", "alt": "Adventures by Morse, 1944–1945" },
-  "summary": "Carlton E. Morse, the writer behind One Man's Family and I Love a Mystery, built this syndicated serial around Captain Bart Friday, a determined San Francisco private investigator, and Skip Turner, his easygoing Southern partner. Its fifty-two half-hour chapters form eight complete stories, carrying the pair from a haunted country cemetery to the jungles of Cambodia through kidnappings, hidden strongholds, mysterious islands and apparently supernatural dangers, each story told in cliffhanger chapters and best heard from beginning to end.",
   "featured": {
     "label": "Featured Episode",
     "image": { "file": "mockup.png", "crop": [28, 686, 317, 214], "alt": "" }
