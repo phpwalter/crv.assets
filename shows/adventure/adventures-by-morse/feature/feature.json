@@ -1,9 +1,9 @@
 {
-  "about": "Featured show page (adventure layout) for Adventures by Morse. Every picture is cut at publish time from Walter's painted mockup (mockup.png, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels. The hero is only the painted title (it identifies the page; the mockup was a concept).",
+  "about": "Featured show page (adventure layout) for Adventures by Morse. Every picture is cut at publish time from Walter's painted mockup (mockup.png, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels. The header art is the show's own mobile card, shown small: it identifies the page (the mockup was a concept).",
   "layout": "adventure",
   "theme": "jungle",
   "daily": true,
-  "hero": { "file": "mockup.png", "crop": [9, 9, 762, 330], "alt": "Adventures by Morse, 1944–1945" },
+  "hero": { "file": "../adventures-by-morse-card-mobile.png", "alt": "Adventures by Morse, 1944–1945" },
   "featured": {
     "label": "Featured Episode",
     "image": { "file": "mockup.png", "crop": [28, 686, 317, 214], "alt": "" }
