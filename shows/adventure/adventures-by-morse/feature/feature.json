@@ -8,8 +8,17 @@
     "label": "Featured Episode",
     "image": { "file": "mockup.png", "crop": [28, 686, 317, 214], "alt": "" }
   },
+  "characters": {
+    "main": {
+      "Captain Bart Friday": "A determined San Francisco private investigator, Friday leads every expedition, and his cases reach far beyond routine detective work, from a haunted country cemetery to the jungles of Cambodia.",
+      "Skip Turner": "Friday's partner, an easygoing Southerner whose humor and charm balance Friday's seriousness. He is at Friday's side in all eight serials."
+    }
+  },
   "sections": {
-    "stories": {
+    "characters": {
+      "title": "Characters",
+      "intro": "Captain Bart Friday, Skip Turner and everyone they meet, story by story. Walk-on roles are left out."
+    },    "stories": {
       "title": "Stories",
       "intro": "Eight serials, each a continuing adventure told over three or ten episodes. Start any of them at Part 1.",
       "image": { "file": "mockup.png", "crop": [695, 672, 284, 226], "alt": "" }
