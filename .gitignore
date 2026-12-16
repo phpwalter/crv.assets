@@ -11,3 +11,7 @@ people/_done/
 people/_reports/
 __pycache__/
 .pytest_cache/
+
+# Episode art intake (tools/episode_images.py)
+_reports/
+tools/.env

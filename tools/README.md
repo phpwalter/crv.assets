@@ -80,5 +80,29 @@ A report is printed and saved in `people/_reports/`. `_inbox`, `_review`, `_done
 ### Tests
 
 ```
-uv run --with pillow --with pytest pytest tools/
+uv run --with pillow --with requests --with pytest pytest tools/
 ```
+
+## episode_images.py: episode art through the API
+
+Adds one image per episode from a folder of PNGs named by episode number
+(`0045.png`, `595.png`). It works through the crv.api server like any other client.
+
+```powershell
+uv run tools/episode_images.py --show cbs-radio-mystery-theater --from "L:/path/to/episodes" --dry-run
+uv run tools/episode_images.py --show cbs-radio-mystery-theater --from "L:/path/to/episodes"
+```
+
+For each file it finds the episode by show and number, skips episodes that already
+have an image (`--force` to add another), converts the PNG to **lossless WebP** and
+checks every pixel against the original, then uploads it to
+`POST /v1/episodes/{id}/images`. The API stores it unchanged as
+`shows/<genre>/<show>/episodes/<image_id>.webp` (in the show's art folder) and records it
+with the caption "Illustration for “Title”, Show episode N", credit "AI-generated artwork"
+and rights "original". The source folder is only read.
+
+Options: `--only 1-50,77`, `--workers 4`, `--credit`, `--rights`.
+Settings (environment or `tools/.env`, not committed): `CRV_API_URL`, `CRV_API_KEY`
+(read + write scopes, tied to your user). Reports go to `_reports/`.
+
+Episode masters are tracked with Git LFS (`shows/**/episodes/*.webp`).
