@@ -11,3 +11,4 @@ genre/**/*.webp filter=lfs diff=lfs merge=lfs -text
 shows/*/*/feature/**/*.png filter=lfs diff=lfs merge=lfs -text
 shows/*/*/feature/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 shows/*/*/characters/*.webp filter=lfs diff=lfs merge=lfs -text
+people/*.png filter=lfs diff=lfs merge=lfs -text
