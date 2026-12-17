@@ -75,10 +75,12 @@ function Commit-Branch([string[]]$paths, [string]$branch, [string]$message) {
     git -C $Assets push -q -u origin $branch
     if ($LASTEXITCODE) { Say "  push failed; the branch $branch exists locally" 'Yellow' }
 
-    # Merge it into the current branch. Git will not write over the files already on disk, so they
-    # are moved aside first, compared after the merge, and put back if anything goes wrong.
+    # Merge it into the current branch. Git will not write over files on disk that differ from the
+    # current branch, so each file is moved aside and the branch's committed copy put back (or a
+    # removed file brought back) for the merge; afterwards every file is checked against the copy
+    # set aside, and anything that does not match goes back exactly as it was.
     $aside = Join-Path $env:TEMP "crv-aside-$PID"
-    $moved = @()
+    $moved = @(); $gone = @()
     foreach ($p in $paths) {
         $src = Join-Path $Assets $p
         if (Test-Path $src) {
@@ -86,10 +88,15 @@ function Commit-Branch([string[]]$paths, [string]$branch, [string]$message) {
             New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
             Move-Item $src $dst
             $moved += $p
-        }
+        } else { $gone += $p }
+        if (git -C $Assets ls-files -- $p) { git -C $Assets checkout -q HEAD -- $p }
     }
-    git -C $Assets merge -q --no-edit $branch
+    # -X theirs: where both sides added or changed the same file (a card already on this branch),
+    # take the branch's copy, which is exactly what is on disk. A merge that still fails is undone,
+    # so the folder is never left half-merged.
+    git -C $Assets merge -q --no-edit -X theirs $branch
     $ok = ($LASTEXITCODE -eq 0)
+    if (-not $ok) { git -C $Assets merge --abort 2>$null }
     foreach ($p in $moved) {
         $here = Join-Path $Assets $p; $kept = Join-Path $aside $p
         if (-not $ok -or -not (Test-Path $here) -or (Get-FileHash $here).Hash -ne (Get-FileHash $kept).Hash) {
@@ -97,6 +104,10 @@ function Commit-Branch([string[]]$paths, [string]$branch, [string]$message) {
             Move-Item -Force $kept $here
             $ok = $false
         }
+    }
+    foreach ($p in $gone) {   # removed files stay removed, merged or not
+        $here = Join-Path $Assets $p
+        if (Test-Path $here) { Remove-Item -Force $here }
     }
     if ($ok) { Remove-Item -Recurse -Force $aside -ErrorAction SilentlyContinue }
     else { Say "  The merge into your branch did not complete; your files are back where they were. Merge $branch yourself." 'Yellow' }
