@@ -1,0 +1,32 @@
+{
+  "about": "Featured show page (dark theme) for CBS Radio Mystery Theater. Art in this folder is used unchanged; the generator only resizes it to WebP. Copy is Walter's mockup wording.",
+  "theme": "noir",
+  "hero": {
+    "mic": { "file": "mic.jpg", "alt": "A vintage CBS microphone: CBS Radio Network" },
+    "title": { "file": "title.png", "alt": "CBS Radio Mystery Theater presents… The fear you can hear…" }
+  },
+  "welcome": {
+    "art": { "file": "welcome.png", "alt": "“Come in. Welcome…”" },
+    "host": { "file": "host.png", "alt": "E.G. Marshall, host of CBS Radio Mystery Theater", "name": "E.G. Marshall", "person": "e-g-marshall" },
+    "text": "I’m E.G. Marshall. Welcome to the sound of suspense. The fear you can hear… we’re going to take you into the world of mystery. Into the world of terrifying imagination."
+  },
+  "anniversary": true,
+  "browse": {
+    "title": "Browse the Archive",
+    "intro": "Discover {count} classic episodes, organized for your next late-night listen."
+  },
+  "categories": {
+    "crime": "categories/crime.png",
+    "suspense": "categories/suspense.png",
+    "psychological": "categories/psychological.png",
+    "classic-favorites": "categories/classic-favorites.png",
+    "supernatural": "categories/supernatural.png",
+    "fantasy": "categories/fantasy.png",
+    "historical": "categories/historical.png",
+    "sherlock-holmes": "categories/sherlock-holmes.png",
+    "horror": "categories/horror.png",
+    "science-fiction": "categories/science-fiction.png",
+    "western": "categories/western.png",
+    "all": "categories/all.png"
+  }
+}

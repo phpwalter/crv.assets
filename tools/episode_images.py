@@ -137,8 +137,12 @@ class Api:
         return {e["episode_id"] for e in full if e.get("images")}
 
     def upload(self, episode_id: int, webp: bytes, fields: dict) -> tuple[int, dict]:
+        return self.upload_to(f"/episodes/{episode_id}/images", webp, fields)
+
+    def upload_to(self, path: str, webp: bytes, fields: dict) -> tuple[int, dict]:
+        """POST a WebP as multipart field "image" (retrying on 429); returns (status, JSON body)."""
         for attempt in range(4):
-            r = self.http.post(f"{self.url}/episodes/{episode_id}/images",
+            r = self.http.post(f"{self.url}{path}",
                                files={"image": ("art.webp", webp, "image/webp")}, data=fields, timeout=300)
             if r.status_code == 429 and attempt < 3:
                 time.sleep(int(r.headers.get("Retry-After", "5")))

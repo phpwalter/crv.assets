@@ -106,3 +106,53 @@ Settings (environment or `tools/.env`, not committed): `CRV_API_URL`, `CRV_API_K
 (read + write scopes, tied to your user). Reports go to `_reports/`.
 
 Episode masters are tracked with Git LFS (`shows/**/episodes/*.webp`).
+
+## character_portraits.py: character portrait intake
+
+Character portraits are filed by show, in that show's art folder:
+`shows/<genre>/<show>/characters/<character-slug>_<image-id>.webp` (one per character).
+
+### Use
+1. Drop PNG portraits into the show's inbox, `shows/<genre>/<show>/characters/_inbox/`, named after
+   the character: `Captain Bart Friday.png` (underscores are fine: `Skip_Turner.png`).
+2. Preview (changes nothing): `uv run tools/character_portraits.py --dry-run` (add `--show <slug>` for one show)
+3. Run: `uv run tools/character_portraits.py`
+4. Anything that needs you is in `characters/_review/`, with a `.txt` note (no such character, or two match).
+5. Commit the new files in `crv.assets`, then rebuild the show's pages (crv.gen).
+
+### What it does
+- Finds the character among the show's characters (`GET /v1/shows/{show}/characters`), ignoring case, spaces, underscores and punctuation.
+- Converts the PNG to lossless WebP and checks every pixel against the original: nothing is cropped, resized or retouched.
+- Uploads it with `POST /v1/characters/{id}/portrait` as original artwork, credit "AI-generated artwork". The API files and records it; a new portrait replaces the character's old one (the old record is switched off, its file removed; git keeps it).
+- Moves the original PNG, untouched, to `characters/_done/<date>/`.
+
+Needs `CRV_API_URL` and `CRV_API_KEY` (read and write scopes, tied to your user) in the environment or `tools/.env`, like `episode_images.py`. The crv.db migration `V0019__character_portraits.sql` must be applied.
+
+## show_cards.py: show card art
+
+1. Drop new art straight into the show's folder as `card.png`, `card2.png`, ... (any of
+   `.png`, `.webp`, `.jpg`): `shows/<genre>/<show>/card.png`.
+2. Preview (changes nothing): `uv run tools/show_cards.py --dry-run` (add `--show <slug>` for one show)
+3. Run: `uv run tools/show_cards.py`, or right-click `rebuild-cards.ps1` > Run with PowerShell,
+   which also commits the cards on a new branch and rebuilds the site.
+
+The shape decides the name, not the file name: wide (2:1 or wider, normally 2114x744) becomes
+`<show>-card-mobile.<ext>`, anything else (normally 1408x1117) `<show>-card.<ext>`. Files are only
+renamed, never altered. The card being replaced (any format) is removed; git keeps it. Two new
+files of one kind in a folder, or a taller-than-wide one, are left alone and reported, as is a
+`feature/feature.json` that names a replaced file. Cards edited in place under their proper name
+are listed: a rebuild picks them up.
+
+## imdb_links.py: IMDb links through Wikidata
+
+1. Match (changes nothing): `uv run tools/imdb_links.py`, which writes
+   `_reports/imdb-confident-<date>.csv` and `_reports/imdb-review-<date>.csv`.
+2. Set the confident matches: `uv run tools/imdb_links.py --apply`
+3. Open the review file, put `y` in the approve column of the right candidate, then
+   `uv run tools/imdb_links.py --apply-review _reports/imdb-review-<date>.csv`
+
+A match is confident only when our birth/death years single out one candidate, or (with no
+years) when exactly one person of that name has an IMDb id and their occupation and era fit
+radio. Each match stores the IMDb id and the Wikidata id on the person (through
+`PUT /v1/people/{slug}/identifiers/{source}`); both show as links on their page. People who
+already have an IMDb id are left alone. `--person <slug>` does one person.
