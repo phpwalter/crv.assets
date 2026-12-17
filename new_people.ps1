@@ -148,7 +148,13 @@ try {
     $folders = $changed | ForEach-Object { ($_ -split '/')[1] } | Sort-Object -Unique
     $key = (Get-Content (Join-Path $Gen '.env') | Where-Object { $_ -match '^CRV_API_KEY=' }) -replace '^CRV_API_KEY=', ''
     $hdr = @{ Authorization = "Bearer $key" }
-    $people = (Invoke-RestMethod -Headers $hdr "$Api/v1/people?limit=5000").data
+    # the API returns at most 1000 people a page: follow next_offset
+    $people = @(); $offset = 0
+    do {
+        $page = Invoke-RestMethod -Headers $hdr "$Api/v1/people?limit=1000&offset=$offset"
+        $people += $page.data
+        $offset = $page.meta.next_offset
+    } while ($offset)
     $slugs = @($people | Where-Object { $_.folder -in $folders } | ForEach-Object { $_.slug })
     $shows = @()
     foreach ($s in $slugs) {
