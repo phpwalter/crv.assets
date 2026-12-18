@@ -1,14 +1,43 @@
 {
-  "about": "Featured show page (adventure layout) for The Adventures of Topper. Pictures are cut at publish time from Walter's painted mockup (mockup.webp, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels. The header art is the show's own mobile card. The featured episode changes daily among the titled, surviving episodes; each uses its own episode art when it has some, else the picture given for its number under featured.images.",
+  "about": "Featured show page (adventure layout) for The Adventures of Topper. Walter's art, never altered: mockup.webp is the page concept (the section crops below are cut from it at publish time); featured-panel.png is the Featured Episode panel, whose picture window is given by its four corners in panel pixels (the episode picture is trimmed to that shape and turned to the frame's angle in the browser); tray.png is the section panel, each card a link (center, size and rotation in tray pixels). The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else featured-sample.webp until Walter makes it.",
   "layout": "adventure",
   "theme": "parlor",
   "daily": true,
   "summary": "Banker Cosmo Topper is haunted by George and Marion Kerby, a fun-loving couple who died in an accident and came back as ghosts only he can see. Roland Young, Topper of the films, brought him to NBC for a summer in 1945.",
-  "hero": { "file": "../adventures-of-topper-card-mobile.png", "alt": "The Adventures of Topper, 1945" },
+  "hero": {
+    "file": "../adventures-of-topper-card-mobile.png",
+    "alt": "The Adventures of Topper, 1945"
+  },
   "featured": {
     "label": "Featured Episode",
-    "images": {
-      "6": { "file": "mockup.webp", "crop": [36, 656, 362, 286], "alt": "" }
+    "panel": {
+      "file": "featured-panel.png",
+      "size": [
+        1974,
+        797
+      ],
+      "window": [
+        [
+          37,
+          96
+        ],
+        [
+          832,
+          25
+        ],
+        [
+          897,
+          676
+        ],
+        [
+          88,
+          752
+        ]
+      ]
+    },
+    "fallback": {
+      "file": "featured-sample.webp",
+      "alt": ""
     }
   },
   "characters": {
@@ -23,7 +52,16 @@
     "stories": {
       "title": "Stories",
       "intro": "Fifteen half-hour episodes, Thursday nights on NBC, June 7 to September 13, 1945. Only a handful survive.",
-      "image": { "file": "mockup.webp", "crop": [945, 702, 200, 200], "alt": "" }
+      "image": {
+        "file": "mockup.webp",
+        "crop": [
+          945,
+          702,
+          200,
+          200
+        ],
+        "alt": ""
+      }
     },
     "characters": {
       "title": "Characters",
@@ -32,16 +70,77 @@
     "cast": {
       "title": "Cast",
       "intro": "The actors heard in the series, and the characters they played.",
-      "image": { "file": "mockup.webp", "crop": [1123, 691, 200, 200], "alt": "" }
+      "image": {
+        "file": "mockup.webp",
+        "crop": [
+          1123,
+          691,
+          200,
+          200
+        ],
+        "alt": ""
+      }
     },
     "writers": {
       "title": "Writers",
       "intro": "Stanley Wolf wrote the radio series from Thorne Smith's Topper novels.",
-      "image": { "file": "mockup.webp", "crop": [1300, 710, 205, 200], "alt": "" }
+      "image": {
+        "file": "mockup.webp",
+        "crop": [
+          1300,
+          710,
+          205,
+          200
+        ],
+        "alt": ""
+      }
     },
     "crew": {
       "title": "Crew",
       "intro": "Behind the microphone: direction, production and announcing."
+    }
+  },
+  "tray": {
+    "file": "tray.png",
+    "size": [
+      1126,
+      528
+    ],
+    "alt": "",
+    "links": {
+      "stories": {
+        "center": [
+          285,
+          262
+        ],
+        "size": [
+          262,
+          272
+        ],
+        "rotate": -6
+      },
+      "cast": {
+        "center": [
+          558,
+          242
+        ],
+        "size": [
+          268,
+          290
+        ],
+        "rotate": -1
+      },
+      "writers": {
+        "center": [
+          828,
+          272
+        ],
+        "size": [
+          282,
+          262
+        ],
+        "rotate": 8
+      }
     }
   }
 }
