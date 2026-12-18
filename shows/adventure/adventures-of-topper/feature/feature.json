@@ -1,5 +1,5 @@
 {
-  "about": "Featured show page (adventure layout) for The Adventures of Topper. Walter's art, never altered: mockup.webp is the page concept (the section crops below are cut from it at publish time); featured-panel.png is the Featured Episode panel, whose picture window is given by its four corners in panel pixels (the episode picture is trimmed to that shape and turned to the frame's angle in the browser); tray.png is the section panel, each card a link (center, size and rotation in tray pixels). The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else featured-sample.webp until Walter makes it.",
+  "about": "Featured show page (adventure layout) for The Adventures of Topper. Walter's art, never altered: mockup.webp is the page concept (the section crops below are cut from it at publish time); featured-panel.png is the Featured Episode panel with a transparent picture window, whose four corners are given in panel pixels (the episode picture goes behind the panel, turned to the frame's angle, and shows through); tray.png is the section panel, each card a link (center, size and rotation in tray pixels). The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else featured-sample.webp until Walter makes it.",
   "layout": "adventure",
   "theme": "parlor",
   "daily": true,
@@ -18,20 +18,20 @@
       ],
       "window": [
         [
-          37,
-          96
+          32,
+          94
         ],
         [
-          832,
-          25
+          831,
+          22
         ],
         [
-          897,
-          676
+          899,
+          669
         ],
         [
-          88,
-          752
+          84,
+          753
         ]
       ]
     },
