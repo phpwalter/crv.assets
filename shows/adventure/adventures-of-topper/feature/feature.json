@@ -1,0 +1,47 @@
+{
+  "about": "Featured show page (adventure layout) for The Adventures of Topper. Pictures are cut at publish time from Walter's painted mockup (mockup.webp, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels. The header art is the show's own mobile card. The featured episode changes daily among the titled, surviving episodes; each uses its own episode art when it has some, else the picture given for its number under featured.images.",
+  "layout": "adventure",
+  "theme": "parlor",
+  "daily": true,
+  "summary": "Banker Cosmo Topper is haunted by George and Marion Kerby, a fun-loving couple who died in an accident and came back as ghosts only he can see. Roland Young, Topper of the films, brought him to NBC for a summer in 1945.",
+  "hero": { "file": "../adventures-of-topper-card-mobile.png", "alt": "The Adventures of Topper, 1945" },
+  "featured": {
+    "label": "Featured Episode",
+    "images": {
+      "6": { "file": "mockup.webp", "crop": [36, 656, 362, 286], "alt": "" }
+    }
+  },
+  "characters": {
+    "main": {
+      "Cosmo Topper": "A proper, mild-mannered banker whose orderly life is turned upside down by the two ghosts who have decided he needs livening up. Only he can see and hear them, so everyone else thinks he has lost his mind.",
+      "Marion Kerby": "The glamorous, mischievous half of the ghostly Kerbys, who delights in teasing Topper and leading him into trouble.",
+      "George Kerby": "Marion's husband, a carefree man-about-town in life and just as carefree as a ghost.",
+      "Malvena Topper": "Topper's prim, suspicious wife, who cannot understand why her husband keeps talking to empty rooms."
+    }
+  },
+  "sections": {
+    "stories": {
+      "title": "Stories",
+      "intro": "Fifteen half-hour episodes, Thursday nights on NBC, June 7 to September 13, 1945. Only a handful survive.",
+      "image": { "file": "mockup.webp", "crop": [945, 702, 200, 200], "alt": "" }
+    },
+    "characters": {
+      "title": "Characters",
+      "intro": "Cosmo Topper, his wife, and the two ghosts only he can see."
+    },
+    "cast": {
+      "title": "Cast",
+      "intro": "The actors heard in the series, and the characters they played.",
+      "image": { "file": "mockup.webp", "crop": [1123, 691, 200, 200], "alt": "" }
+    },
+    "writers": {
+      "title": "Writers",
+      "intro": "Stanley Wolf wrote the radio series from Thorne Smith's Topper novels.",
+      "image": { "file": "mockup.webp", "crop": [1300, 710, 205, 200], "alt": "" }
+    },
+    "crew": {
+      "title": "Crew",
+      "intro": "Behind the microphone: direction, production and announcing."
+    }
+  }
+}
