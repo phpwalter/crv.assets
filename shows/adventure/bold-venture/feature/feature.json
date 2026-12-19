@@ -4,20 +4,84 @@
   "theme": "harbor",
   "daily": true,
   "summary": "Slate Shannon runs Shannon's Place, a Havana hotel, and charters his boat, the Bold Venture, around the Caribbean, with his ward Sailor Duval at his side and calypso singer King Moses telling the tale. Humphrey Bogart and Lauren Bacall made the series for Ziv in 1951.",
-  "hero": { "file": "../bold-venture-card-mobile.png", "alt": "Bold Venture, Humphrey Bogart and Lauren Bacall, 1951-1952" },
+  "hero": {
+    "file": "../bold-venture-card-mobile.png",
+    "alt": "Bold Venture, Humphrey Bogart and Lauren Bacall, 1951-1952"
+  },
   "featured": {
     "label": "Featured Episode",
-    "fallback": { "file": "mockup.png", "crop": [29, 689, 429, 266], "alt": "" }
+    "fallback": {
+      "file": "mockup.png",
+      "crop": [
+        29,
+        689,
+        429,
+        266
+      ],
+      "alt": ""
+    }
   },
   "board": {
     "file": "board.png",
-    "size": [1607, 337],
-    "window": [[33, 38], [462, 38], [462, 304], [33, 304]],
-    "text": [470, 106, 310, 194],
+    "size": [
+      1607,
+      337
+    ],
+    "window": [
+      [
+        33,
+        38
+      ],
+      [
+        462,
+        38
+      ],
+      [
+        462,
+        304
+      ],
+      [
+        33,
+        304
+      ]
+    ],
+    "text": [
+      472,
+      110,
+      306,
+      170
+    ],
     "links": {
-      "stories": { "center": [921, 170], "size": [246, 272] },
-      "cast": { "center": [1180, 170], "size": [240, 272] },
-      "writers": { "center": [1446, 170], "size": [258, 272] }
+      "stories": {
+        "center": [
+          921,
+          170
+        ],
+        "size": [
+          246,
+          272
+        ]
+      },
+      "cast": {
+        "center": [
+          1180,
+          170
+        ],
+        "size": [
+          240,
+          272
+        ]
+      },
+      "writers": {
+        "center": [
+          1446,
+          170
+        ],
+        "size": [
+          258,
+          272
+        ]
+      }
     }
   },
   "characters": {
