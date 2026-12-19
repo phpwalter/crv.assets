@@ -1,9 +1,8 @@
 {
-  "about": "Featured show page (adventure layout) for Bold Venture. mockup.png is Walter's painted page concept, kept whole. board.png is the roped panel cut from it at Walter's request (make_board.py: the top art removed, the episode name and player removed, the picture window made transparent, the red arrow boxes removed); it holds the Featured Episode panel and the three section cards in one image. The episode picture goes behind the board's transparent window; the title, date and player go in its text area; each card is a link. Coordinates are in board pixels. The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else the harbour picture from the mockup (featured.fallback) until Walter makes it. The header art is the show's own mobile card.",
+  "about": "Featured show page (adventure layout) for Bold Venture. mockup.png is Walter's painted page concept, kept whole. board.png is the roped panel cut from it at Walter's request (make_board.py: the top art removed, the episode name and player removed, the picture window made transparent, the red arrow boxes removed); it holds the Featured Episode panel and the three section cards in one image. The episode picture goes behind the board's transparent window; the title, date and player go in its text area; each card is a link. Coordinates are in board pixels. The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else the harbour picture from the mockup (featured.fallback) until Walter makes it. The header art is the show's own mobile card. The header summary, character descriptions and which characters are main live in the database (crv.show.summary, crv.show_character), not here.",
   "layout": "adventure",
   "theme": "harbor",
   "daily": true,
-  "summary": "Slate Shannon runs Shannon's Place, a Havana hotel, and charters his boat, the Bold Venture, around the Caribbean, with his ward Sailor Duval at his side and calypso singer King Moses telling the tale. Humphrey Bogart and Lauren Bacall made the series for Ziv in 1951.",
   "hero": {
     "file": "../bold-venture-card-mobile.png",
     "alt": "Bold Venture, Humphrey Bogart and Lauren Bacall, 1951-1952"
@@ -82,13 +81,6 @@
           272
         ]
       }
-    }
-  },
-  "characters": {
-    "main": {
-      "Slate Shannon": "Owner of Shannon's Place, a run-down hotel in Havana, and skipper of the Bold Venture, a boat he charters to anyone who can pay. A tough, fair-minded adventurer who keeps ending up between crooks and the people they prey on.",
-      "Sailor Duval": "Shannon's ward, left in his care by her late father. Sharp, independent and never content to stay behind at the hotel.",
-      "King Moses": "A calypso singer who works at Shannon's Place and sings the story along, commenting on each adventure in song."
     }
   },
   "sections": {

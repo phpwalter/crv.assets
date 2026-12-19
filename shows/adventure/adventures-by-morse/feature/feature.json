@@ -1,37 +1,71 @@
 {
-  "about": "Featured show page (adventure layout) for Adventures by Morse. Every picture is cut at publish time from Walter's painted mockup (mockup.png, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels. The header art is the show's own mobile card, shown small: it identifies the page (the mockup was a concept).",
+  "about": "Featured show page (adventure layout) for Adventures by Morse. Every picture is cut at publish time from Walter's painted mockup (mockup.png, kept whole) using the crop boxes below: [left, top, width, height] in mockup pixels. The header art is the show's own mobile card, shown small: it identifies the page (the mockup was a concept). The header summary, character descriptions and which characters are main live in the database (crv.show.summary, crv.show_character), not here.",
   "layout": "adventure",
   "theme": "jungle",
   "daily": true,
-  "hero": { "file": "../adventures-by-morse-card-mobile.png", "alt": "Adventures by Morse, 1944–1945" },
+  "hero": {
+    "file": "../adventures-by-morse-card-mobile.png",
+    "alt": "Adventures by Morse, 1944–1945"
+  },
   "featured": {
     "label": "Featured Episode",
-    "image": { "file": "mockup.png", "crop": [28, 686, 317, 214], "alt": "" }
-  },
-  "characters": {
-    "main": {
-      "Captain Bart Friday": "A determined San Francisco private investigator, Friday leads every expedition, and his cases reach far beyond routine detective work, from a haunted country cemetery to the jungles of Cambodia.",
-      "Skip Turner": "Friday's partner, an easygoing Southerner whose humor and charm balance Friday's seriousness. He is at Friday's side in all eight serials."
+    "image": {
+      "file": "mockup.png",
+      "crop": [
+        28,
+        686,
+        317,
+        214
+      ],
+      "alt": ""
     }
   },
   "sections": {
     "characters": {
       "title": "Characters",
       "intro": "Captain Bart Friday, Skip Turner and everyone they meet, story by story. Walk-on roles are left out."
-    },    "stories": {
+    },
+    "stories": {
       "title": "Stories",
       "intro": "Eight serials, each a continuing adventure told over three or ten episodes. Start any of them at Part 1.",
-      "image": { "file": "mockup.png", "crop": [695, 672, 284, 226], "alt": "" }
+      "image": {
+        "file": "mockup.png",
+        "crop": [
+          695,
+          672,
+          284,
+          226
+        ],
+        "alt": ""
+      }
     },
     "cast": {
       "title": "Cast",
       "intro": "The actors heard in the series, and the characters they played.",
-      "image": { "file": "mockup.png", "crop": [998, 672, 284, 226], "alt": "" }
+      "image": {
+        "file": "mockup.png",
+        "crop": [
+          998,
+          672,
+          284,
+          226
+        ],
+        "alt": ""
+      }
     },
     "writers": {
       "title": "Writers",
       "intro": "Carlton E. Morse wrote every episode.",
-      "image": { "file": "mockup.png", "crop": [1300, 672, 285, 226], "alt": "" }
+      "image": {
+        "file": "mockup.png",
+        "crop": [
+          1300,
+          672,
+          285,
+          226
+        ],
+        "alt": ""
+      }
     }
   }
 }

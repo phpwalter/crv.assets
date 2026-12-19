@@ -1,9 +1,8 @@
 {
-  "about": "Featured show page (adventure layout) for The Adventures of Topper. Walter's art, never altered: mockup.webp is the page concept (the section crops below are cut from it at publish time); featured-panel.png is the Featured Episode panel with a transparent picture window, whose four corners are given in panel pixels (the episode picture goes behind the panel, turned to the frame's angle, and shows through); tray.png is the section panel, each card a link (center, size and rotation in tray pixels). The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else featured-sample.webp until Walter makes it.",
+  "about": "Featured show page (adventure layout) for The Adventures of Topper. Walter's art, never altered: mockup.webp is the page concept (the section crops below are cut from it at publish time); featured-panel.png is the Featured Episode panel with a transparent picture window, whose four corners are given in panel pixels (the episode picture goes behind the panel, turned to the frame's angle, and shows through); tray.png is the section panel, each card a link (center, size and rotation in tray pixels). The featured episode changes daily among the titled, surviving episodes; each uses its own episode art, else featured-sample.webp until Walter makes it. The header summary, character descriptions and which characters are main live in the database (crv.show.summary, crv.show_character), not here.",
   "layout": "adventure",
   "theme": "parlor",
   "daily": true,
-  "summary": "Banker Cosmo Topper is haunted by George and Marion Kerby, a fun-loving couple who died in an accident and came back as ghosts only he can see. Roland Young, Topper of the films, brought him to NBC for a summer in 1945.",
   "hero": {
     "file": "../adventures-of-topper-card-mobile.png",
     "alt": "The Adventures of Topper, 1945"
@@ -38,14 +37,6 @@
     "fallback": {
       "file": "featured-sample.webp",
       "alt": ""
-    }
-  },
-  "characters": {
-    "main": {
-      "Cosmo Topper": "A proper, mild-mannered banker whose orderly life is turned upside down by the two ghosts who have decided he needs livening up. Only he can see and hear them, so everyone else thinks he has lost his mind.",
-      "Marion Kerby": "The glamorous, mischievous half of the ghostly Kerbys, who delights in teasing Topper and leading him into trouble.",
-      "George Kerby": "Marion's husband, a carefree man-about-town in life and just as carefree as a ghost.",
-      "Malvena Topper": "Topper's prim, suspicious wife, who cannot understand why her husband keeps talking to empty rooms."
     }
   },
   "sections": {
