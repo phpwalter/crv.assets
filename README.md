@@ -13,6 +13,7 @@ genre/<genre-slug>/<genre-slug>-card.png
                     <genre-slug>-banner.png   (genre page heading)
 shows/<genre-slug>/<show-slug>/<show-slug>-card.png
                               <show-slug>-card-mobile.png   (optional: wide version for narrow screens)
+                              <show-slug>-card-vertical.png (optional: 3:4 vertical card, for future use)
                               <show-slug>-hero.png          (optional)
 people/<last-first>/                    portraits
 ```
@@ -32,6 +33,7 @@ people/<last-first>/                    portraits
 | Genre card | 2000 × 500 (4:1) |
 | Show card | about 1400 × 1120 (5:4) |
 | Show card, mobile | about 2114 × 744 (2.84:1) |
+| Show card, vertical | about 864 × 1152 (3:4) |
 | Genre page banner | 2000 × 300 |
 
 ## Adding a show

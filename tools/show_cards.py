@@ -13,11 +13,12 @@ Drop new art straight into the show's folder, named card.png, card2.png, card1.j
 Each file is sorted by its shape, not its name:
   * wide (2:1 or wider, normally 2.84:1, about 2114x744)  ->  <show>-card-mobile.<ext>
   * otherwise (normally 5:4, about 1408x1117)            ->  <show>-card.<ext>
+  * taller than wide (normally 3:4, about 864x1152)      ->  <show>-card-vertical.<ext>
+    (a vertical card kept for future use; the site doesn't show it yet)
 
 The file is only renamed: never resized, cropped, re-encoded or retouched. A card it replaces
 (either kind, any of .png, .webp, .jpg) is removed from the folder; git keeps the old one.
-Two new files of the same kind in one folder are left alone and reported, as is a file whose
-shape is taller than it is wide. A feature/feature.json that names a replaced file by name is
+Two new files of the same kind in one folder are left alone and reported. A feature/feature.json that names a replaced file by name is
 reported too, since it would need the new name.
 
 Cards you edited in place (same name, new art) need nothing from this tool; it lists them so
@@ -41,11 +42,11 @@ REPORTS = ROOT / "_reports"
 NEW_CARD = re.compile(r"^card\d*$", re.IGNORECASE)
 EXTS = {".png", ".webp", ".jpg", ".jpeg"}
 MOBILE_RATIO = 2.0                 # wider than this is a mobile card
-USUAL = {"card": 1400, "card-mobile": 2114}   # usual widths, for a "smaller than usual" note
+USUAL = {"card": 1400, "card-mobile": 2114, "card-vertical": 864}   # usual widths, for a "smaller than usual" note
 
 
 def kind_of(width: int, height: int) -> str | None:
-    """'card-mobile', 'card', or None for a shape that is neither (taller than wide)."""
+    """'card-mobile', 'card' or 'card-vertical' (taller than wide); None without a size."""
     if not width or not height:
         return None
     ratio = width / height
@@ -53,7 +54,7 @@ def kind_of(width: int, height: int) -> str | None:
         return "card-mobile"
     if ratio >= 1.0:
         return "card"
-    return None
+    return "card-vertical"
 
 
 def existing(folder: Path, slug: str, kind: str) -> list[Path]:
@@ -97,7 +98,7 @@ def plan(root: Path, show: str | None = None) -> Plan:
                 continue
             kind = kind_of(*size)
             if not kind:
-                out.review.append((f, f"{size[0]}x{size[1]} is taller than wide: neither a card nor a mobile card"))
+                out.review.append((f, f"{size[0]}x{size[1]}: no size to sort it by"))
                 continue
             found.setdefault(kind, []).append(Move(slug, f, folder / f"{slug}-{kind}{f.suffix.lower()}", kind, size))
         for kind, moves in found.items():
@@ -142,7 +143,7 @@ def edited_in_place(root: Path, show: str | None = None) -> list[str]:
             continue
         path = line[3:].strip().strip('"')
         parts = path.split("/")
-        if len(parts) == 4 and re.fullmatch(rf"{re.escape(parts[2])}-card(-mobile)?\.\w+", parts[3]):
+        if len(parts) == 4 and re.fullmatch(rf"{re.escape(parts[2])}-card(-mobile|-vertical)?\.\w+", parts[3]):
             if not show or parts[2] == show:
                 hits.append(path)
     return hits
