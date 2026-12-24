@@ -4,7 +4,7 @@
   Runs:  uv run tools/show_cards.py
   Drop new art straight into the show's folder as card.png, card2.png, ... (any of .png, .webp,
   .jpg): shows\<genre>\<show>\card.png. Its shape decides the name: wide becomes
-  <show>-card-mobile, the rest <show>-card. Files are renamed only, never altered. Cards you
+  <show>-card-mobile, taller than wide <show>-card-vertical, the rest <show>-card. Files are renamed only, never altered. Cards you
   edited in place under their proper names are picked up too.
 
   Right-click > Run with PowerShell, or from a prompt:
@@ -136,12 +136,12 @@ try {
     if ($LASTEXITCODE) { throw 'show_cards.py reported an error (see above).' }
     if ($DryRun) { return }
 
-    # Every card file git sees as new, changed or removed: shows/<genre>/<show>/<show>-card[-mobile].<ext>
+    # Every card file git sees as new, changed or removed: shows/<genre>/<show>/<show>-card[-mobile|-vertical].<ext>
     $show = $null
     for ($i = 0; $i -lt $args.Count - 1; $i++) { if ($args[$i] -eq '--show') { $show = $args[$i + 1] } }
     $changed = @(Get-Changed $Scope | Where-Object {
         $p = $_ -split '/'
-        $p.Count -eq 4 -and $p[3] -match ('^' + [regex]::Escape($p[2]) + '-card(-mobile)?\.\w+$') -and (-not $show -or $p[2] -eq $show)
+        $p.Count -eq 4 -and $p[3] -match ('^' + [regex]::Escape($p[2]) + '-card(-mobile|-vertical)?\.\w+$') -and (-not $show -or $p[2] -eq $show)
     })
     if (-not $changed.Count) { Say "`nNo card files changed: nothing to commit or rebuild." 'Yellow'; return }
 

@@ -23,7 +23,9 @@ def test_shape_decides_the_kind():
     assert sc.kind_of(2114, 744) == "card-mobile"
     assert sc.kind_of(1057, 372) == "card-mobile"
     assert sc.kind_of(1408, 1117) == "card"
-    assert sc.kind_of(800, 1200) is None
+    assert sc.kind_of(800, 1200) == "card-vertical"
+    assert sc.kind_of(864, 1152) == "card-vertical"
+    assert sc.kind_of(0, 0) is None
 
 
 def test_new_cards_take_their_names_unaltered_and_replace_the_old(tmp_path):
@@ -55,14 +57,14 @@ def test_same_name_is_overwritten_and_dry_run_changes_nothing(tmp_path):
     assert not src.exists() and sha(show / "lux-card-mobile.png") == want
 
 
-def test_two_of_a_kind_or_a_tall_image_are_left_alone(tmp_path):
+def test_two_of_a_kind_are_left_alone_and_a_tall_image_is_a_vertical_card(tmp_path):
     show = tmp_path / "shows" / "comedy" / "goon-show"
     img(show / "card.png", 1408, 1117)
     img(show / "card1.png", 1400, 1120)
-    img(show / "card3.png", 700, 1100)
+    img(show / "card3.png", 864, 1152)
     p = sc.plan(tmp_path)
-    assert p.moves == []
-    assert sorted(f.name for f, _ in p.review) == ["card.png", "card1.png", "card3.png"]
+    assert [(m.src.name, m.dst.name) for m in p.moves] == [("card3.png", "goon-show-card-vertical.png")]
+    assert sorted(f.name for f, _ in p.review) == ["card.png", "card1.png"]
 
 
 def test_one_show_only_and_feature_json_and_small_notes(tmp_path):
